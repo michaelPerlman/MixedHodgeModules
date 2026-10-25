@@ -110,6 +110,27 @@ weightCheck(RingElement,RingElement,QQ,ZZ) := (f,g,alpha,w)-> (
   result
   )
 
+--ideal version
+weightCheck(RingElement, Ideal, ZZ,ZZ) :=
+weightCheck(RingElement, Ideal, QQ,ZZ) := (f,I,alpha,w) -> (
+    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
+    if w < 0 then error "expected weight w to be a non-negative integer";	
+    b := cachedGlobalBPolynomial(I,f);
+    bMM := bMinMax(b,alpha);
+    k1 := floor bMM_0;
+    k2 := floor bMM_1;
+    If := cachedAnnIFs(I,f);-----hard part
+    varDsFs := flatten entries vars ring If;
+    s := varDsFs_(#varDsFs-1);
+    newf := substitute(f, ring If);
+    use ring If;
+    J := If + ideal((s + alpha + k1)^(w + 1), newf^(k1 + k2));
+    result := isMember((((s + alpha + k1)^w) * newf^(k1))_(ring If),J);
+    use ring f;--restore caller's ring after `use ring If`
+    result
+    )
+
+
 
 ----------------------------------------------------------------
 ---------------------------------------------------------------
@@ -161,6 +182,34 @@ weightLevel(RingElement, RingElement, RingElement, QQ) := (f,g,bfs,alpha) -> (
     	)
 
 
+--ideal version
+weightLevel(RingElement, Ideal, ZZ) :=
+weightLevel(RingElement, Ideal, QQ) := (f,I,alpha) -> (
+    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
+    b := cachedGlobalBPolynomial(I,f);
+    bMM := bMinMax(b,alpha);
+    k1 := floor bMM_0;
+    --Test from weight zero: polynomial numerators can lower the weight level.
+    w := -1;
+    Roots := bFunctionRoots b;
+    AlphaInts := reverse sort select(Roots, i-> denominator(sub(i + alpha,QQ)) == 1);
+    if (#AlphaInts == 0) or (AlphaInts_0 < -alpha) then w = 0 else (
+    	k2 := floor bMM_1;
+    	If := cachedAnnIFs(I,f);-----hard part
+    	varDsFs := flatten entries vars ring If;
+    	s := varDsFs_(#varDsFs-1);
+    	newf := substitute(f, ring If);
+    	use ring If;
+    	mem := false;
+    	while mem == false do (
+            w = w + 1;
+            J := If + ideal((s + alpha + k1)^(w + 1), newf^(k1 + k2));
+	    h := (((s + alpha + k1)^w) * newf^(k1))_(ring If);
+            mem = ((h%J) == 0_(ring If))));
+    	use ring f;--restore caller's ring after `use ring If`
+    	w
+    	)
+
 
 ----------------------------------------------------------------
 ----------------------------------------------------------------
@@ -182,6 +231,14 @@ weightLength(RingElement, QQ) := options -> (f,alpha) -> (
     else weightLengthByNu(f,alpha, NuMethod => options.NuMethod)
     )
 
+--ideal version
+weightLength(RingElement, Ideal, ZZ) :=
+weightLength(RingElement, Ideal, QQ) := options -> (f,I,alpha) -> (
+    checkAlpha alpha;
+    if options.LengthStrategy == ByWeightLevel then (
+        weightLengthByLevel(f,I,alpha))
+    else weightLengthByNu(f,I,alpha, NuMethod => options.NuMethod)
+    )
 
 
 --strategies
@@ -204,6 +261,20 @@ weightLengthByLevel(RingElement, QQ) := (f,alpha) -> (
      w
      )
 
+--ideal version
+weightLengthByLevel(RingElement, Ideal, ZZ) :=
+weightLengthByLevel(RingElement, Ideal, QQ) := (f,I,alpha) -> (
+    b := cachedGlobalBPolynomial(I,f);
+    w := 0;
+    Roots := bFunctionRoots(b);
+    alphaInts := sort select(Roots, i-> denominator(sub(i+alpha,QQ))==1);
+    if #alphaInts >0 then (
+	 k0 := alphaInts_0;
+	 w = weightLevel(f,I,-k0));
+     w
+     )
+
+
 
  ----------------------------------------------------------------
 
@@ -225,6 +296,20 @@ weightLengthByNu(RingElement, QQ) := options -> (f,alpha) -> (
      if #alphaInts > 0 then (
 	 k0 := alphaInts_0;
 	 w = nuAlpha(f,1_(ring f), bfs, -k0, NuMethod => options.NuMethod);
+	 );
+     w
+     )
+
+--ideal version
+weightLengthByNu(RingElement, Ideal, ZZ) :=
+weightLengthByNu(RingElement, Ideal, QQ) := options -> (f,I,alpha) -> (
+     b := cachedGlobalBPolynomial(I,f);
+     w := 0;
+     Roots := bFunctionRoots(b);
+     alphaInts :=sort select(Roots, i-> denominator(sub(i+alpha,QQ))==1);
+     if #alphaInts > 0 then (
+	 k0 := alphaInts_0;
+	 w = nuAlpha(f,I, -k0, NuMethod => options.NuMethod);
 	 );
      w
      )

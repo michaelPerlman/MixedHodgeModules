@@ -55,6 +55,17 @@ nuAlpha(RingElement,RingElement,QQ) := options -> (f,g,alpha) -> (
     else nuAlphaAnnFs(f,g,alpha)
     )
 
+nuAlpha(RingElement,Ideal,ZZ) :=
+nuAlpha(RingElement,Ideal,QQ) := options -> (f,I,alpha) -> (
+    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
+    if options.NuMethod == PowerBFunction then (
+	nuAlphaPowerBFunction(f,I,alpha))
+    else if options.NuMethod == Malgrange then (
+        error "This strategy requires as input an element instead of an ideal")
+    else nuAlphaAnnFs(f,I,alpha)
+    )
+
+
 
 nuAlpha(RingElement,RingElement,RingElement,ZZ) :=
 nuAlpha(RingElement,RingElement,RingElement,QQ) := options -> (f,g,bgfs,alpha) -> (
@@ -127,6 +138,32 @@ nuAlphaPowerBFunction(RingElement,RingElement,QQ) := (f,g,alpha) -> (
 	);
     mult
     )
+
+
+nuAlphaPowerBFunction(RingElement,Ideal,ZZ) :=
+nuAlphaPowerBFunction(RingElement,Ideal,QQ) := (f,I,alpha) -> (
+    W := ring I;
+    newF := substitute(f,W);
+    bg := cachedGlobalBPolynomial(I,newF);
+    Roots := bFunctionRoots(bg);
+    AlphaInts := reverse sort select(Roots, i-> denominator(sub(i+alpha,QQ))==1);
+    k0 := 1;
+    if #AlphaInts> 0 then (
+        if AlphaInts_0 > -alpha then (
+            k0 =floor(AlphaInts_0 + alpha + 1)));
+    PowerB := bg;
+    if k0 > 1 then PowerB = cachedGlobalBPolynomial(I,newF^k0);
+    facPowerB := factorBFunction PowerB;
+    goodFactor := ((ring(PowerB))_0)+(alpha/k0);
+    preGoodFactorIndex := select(toList(0..(#facPowerB-1)), i-> facPowerB#i#0 == goodFactor);
+    mult := 0;
+    if #preGoodFactorIndex > 0 then (
+	goodFactorIndex := (preGoodFactorIndex)_0;
+	mult = facPowerB#(goodFactorIndex)#1;
+	);
+    mult
+    )
+
 
 ------------------------------
 
@@ -263,6 +300,63 @@ nuAlphaAnnFs(RingElement,RingElement,QQ) := (f,g,alpha) -> (
      	mult
      	)
 
+
+
+nuAlphaAnnFs(RingElement,Ideal,ZZ) :=
+nuAlphaAnnFs(RingElement,Ideal,QQ) := (f,I,alpha) -> (
+    Annfs := local Annfs;
+    B :=local B;
+    goodFactor := local goodFactor;
+    bf := local bf;
+    Anng := local Anng;
+    W := ring I;
+    newF := sub(f,W);
+    bf = cachedGlobalBPolynomial(I,newF);
+    Roots := bFunctionRoots bf;
+    AlphaInts := reverse sort select(Roots, i-> denominator(sub(i + alpha,QQ))==1);
+    k0 := 1;
+    if #AlphaInts> 0 then (
+        if AlphaInts_0 > -alpha then (
+            k0=floor (AlphaInts_0+alpha+1)));
+    mult := 0;
+    if k0 ==1 then (
+    	B = factorBFunction bf;
+    	goodFactor = ((ring(bf))_0) + (alpha);
+    	goodFactorIndexList := select(toList(0..(#B-1)), i-> B#i#0 == goodFactor);
+    	if #goodFactorIndexList >0 then mult= B#((goodFactorIndexList)_0)#1;
+	)
+    else (
+    	Annfs = cachedAnnIFs(I,newF);
+        ss := last gens ring Annfs;
+   	newerF := sub(newF, ring(Annfs));
+    	J := Annfs + ideal(newerF^(k0));
+    	twists := toList(0..k0-1);
+    	listOfTwists := apply(twists, i-> sub(bf,{(ring bf)_0 => (ring bf)_0+i}));
+    	B = product listOfTwists;
+    	factorB := factorBFunction B;
+    	numFacsB := #factorB;
+    	factorIndex := toList(0..numFacsB-1);
+    	listOfReducedFacs := apply(factorIndex, i-> factorB#i#0);
+    	counter := 0;
+    	bool := false;
+    	while counter < numFacsB and bool == false do (
+	    bool = (listOfReducedFacs_(counter) == ( (ring B)_0 + alpha));
+	    counter = counter + 1);
+  	if bool == true then (
+       	    goodFactor = factorB#(counter-1)#0;
+       	    mult = factorB#(counter-1)#1;
+       	    memb :=true;
+       	    while (memb == true) and (mult > 0) do (
+	   	mult = mult - 1;
+	   	B = B/ (sub(goodFactor, ring B));
+	   	B = sub(B, (ring goodFactor));
+                BB := sub(B, {(ring B)_0 => ss});
+	   	memb = ((BB % J) == 0_(ring J)));
+       	    mult = mult + 1));
+     	mult
+     	)
+
+
         
 ---------------------------------------------------------
     
@@ -371,3 +465,21 @@ pFunction(RingElement,RingElement,QQ) := options -> (f,g,alpha) -> (
     pp := product apply(nus, i-> (((ring bgfs)_0)-i_0)^(i_1));
     pp
     )
+
+pFunction(RingElement,Ideal,ZZ) :=
+pFunction(RingElement,Ideal,QQ) := options -> (f,I,alpha) -> (
+    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
+    if (options.NuMethod == Malgrange) then (
+	error "This strategy requires as input an element instead of an ideal");
+    W := ring I;
+    newF := substitute(f,W);
+    bgfs := cachedGlobalBPolynomial(I,newF);
+    Roots := bFunctionRoots bgfs;
+    translatesRoots := unique flatten apply(Roots, i-> translateToAlpha(alpha,i));
+    nus := apply(translatesRoots, i-> (i,nuAlpha(f,I,-i, NuMethod => options.NuMethod)));
+    pp := product apply(nus, i-> (((ring bgfs)_0)-i_0)^(i_1));
+    pp
+    )
+
+
+

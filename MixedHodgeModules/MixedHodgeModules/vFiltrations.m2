@@ -42,6 +42,28 @@ cachedGlobalBFunction = f -> (
     else tbl#f = globalBFunction f
     )
 
+cachedAnnIFs = (I,f) -> (
+    W := ring I;
+    fW := sub(f,W);
+    if not W.cache#?AnnIFsCache then
+        W.cache#AnnIFsCache = new MutableHashTable;
+    tbl := W.cache#AnnIFsCache;
+    key := (I,fW);
+    if tbl#?key then tbl#key
+    else tbl#key = AnnIFs(I,fW)
+    )
+
+cachedGlobalBPolynomial = (I,f) -> (
+    W := ring I;
+    fW := sub(f,W);
+    if not W.cache#?GlobalBPolynomialCache then
+        W.cache#GlobalBPolynomialCache = new MutableHashTable;
+    tbl := W.cache#GlobalBPolynomialCache;
+    key := (I,fW);
+    if tbl#?key then tbl#key
+    else tbl#key = globalRBAnnFs(fW,cachedAnnIFs(I,fW),false)
+    )
+
 --cache the sorted {root, multiplicity} list from the (p+1)-st generalized
 --b-function of f.  Keyed on (f, p).  Roots are coerced to QQ.
 cachedRhoFp = (f, p) -> (
@@ -603,7 +625,8 @@ HRHLevel(RingElement) := f -> (
 clearMHMCache = method()
 
 clearMHMCache(Ring) := R -> (
-    for sym in {AnnFsCache, GlobalBCache, RhoFpCache, J0Cache,
+    for sym in {AnnFsCache, GlobalBCache, AnnIFsCache, GlobalBPolynomialCache,
+		RhoFpCache, J0Cache,
 		HodgeOnVCache, WeightHodgeOnVCache, HodgeIdealCache,
 		WeightedHodgeIdealCache, HodgeIdealWeightedHomogIsolatedCache,
 		WeylAlgebraCache, PolyAnnCache} do

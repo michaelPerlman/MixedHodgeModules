@@ -6,7 +6,9 @@
 --(2) launch the package from this file, using code after "end"
 --(3) User's version of M2 must include the Complexes package
 
-
+--To do:
+--(1) Add examples and tests for ideal versions of weightCheck, weightLevel etc
+--(2) Add caching to ideal versions
 
 newPackage(
     "MixedHodgeModules",
@@ -23,7 +25,7 @@ newPackage(
     PackageExports => {"BernsteinSato", "Complexes"}
     )
 
-importFrom(BernsteinSato, {"MalgrangeIdeal", "eliminateWA"})
+importFrom(BernsteinSato, {"MalgrangeIdeal", "eliminateWA", "globalRBAnnFs"})
 
 
 export {
@@ -91,6 +93,10 @@ protect symbol AnnFsCache;
 
 --internal symbol for caching globalBFunction on a RingElement
 protect symbol GlobalBCache;
+
+--internal symbols for caching ideal-based annihilators and b-polynomials
+protect symbol AnnIFsCache;
+protect symbol GlobalBPolynomialCache;
 
 --internal symbol for caching rhoFp (roots of generalized b-function with multiplicities) keyed by (f,p)
 protect symbol RhoFpCache;

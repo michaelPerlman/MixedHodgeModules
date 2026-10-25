@@ -969,6 +969,8 @@ doc ///
     (nuAlpha, RingElement, RingElement, ZZ)
     (nuAlpha, RingElement, RingElement, RingElement, QQ)
     (nuAlpha, RingElement, RingElement, RingElement, ZZ)
+    (nuAlpha, RingElement, Ideal, QQ)
+    (nuAlpha, RingElement, Ideal, ZZ)
   Headline
     determine $\nu_{\alpha}$ for a pair of polynomials and a rational number
   Usage
@@ -976,11 +978,15 @@ doc ///
     N = nuAlpha(f,g,alphaZZ)
     N = nuAlpha(f,g,bgfs,alphaQQ)
     N = nuAlpha(f,g,bgfs,alphaZZ)
+    N = nuAlpha(f,I,alphaQQ)
+    N = nuAlpha(f,I,alphaZZ)
   Inputs
     f: RingElement
      a polynomial with rational coefficients
     g: RingElement
      an element of the ring of f
+    I: Ideal
+     a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
      a positive rational number. May also be given as an integer.
     alphaZZ: ZZ
@@ -1030,16 +1036,22 @@ doc ///
     pFunction
     (pFunction, RingElement, RingElement, QQ)
     (pFunction, RingElement, RingElement, ZZ)
+    (pFunction, RingElement, Ideal, QQ)
+    (pFunction, RingElement, Ideal, ZZ)
   Headline
     calculate the $p$-function of a pair of polynomials associated to a rational number
   Usage
     p = pFunction(f,g,alphaQQ)
     p = pFunction(f,g,alphaZZ)
+    p = pFunction(f,I,alphaQQ)
+    p = pFunction(f,I,alphaZZ)
   Inputs
     f: RingElement
      a polynomial with rational coefficients
     g: RingElement
      an element of the ring of f
+    I: Ideal
+     a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
      a positive rational number. May also be given as an integer.
     alphaZZ: ZZ
@@ -1085,16 +1097,22 @@ doc ///
     weightCheck
     (weightCheck, RingElement, RingElement, QQ, ZZ)
     (weightCheck, RingElement, RingElement, ZZ, ZZ)
+    (weightCheck, RingElement, Ideal, QQ, ZZ)
+    (weightCheck, RingElement, Ideal, ZZ, ZZ)
   Headline
     check if an element of the twisted localization $S_ff^{-\alpha}$ belongs to a particular weight
   Usage
     B = weightCheck(f,g,alphaQQ,m)
     B = weightCheck(f,g,alphaZZ,m)
+    B = weightCheck(f,I,alphaQQ,m)
+    B = weightCheck(f,I,alphaZZ,m)
   Inputs
     f: RingElement
      a polynomial with rational coefficients
     g: RingElement
      an element of the ring of f
+    I: Ideal
+     a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
      a positive rational number. May also be given as an integer.
     alphaZZ: ZZ
@@ -1158,14 +1176,20 @@ doc ///
     weightLength
     (weightLength, RingElement, QQ)
     (weightLength, RingElement, ZZ)
+    (weightLength, RingElement, Ideal, QQ)
+    (weightLength, RingElement, Ideal, ZZ)
   Headline
     determine the length of the weight filtration on a twisted localization $S_ff^{-\alpha}$
   Usage
     L = weightLength(f,alphaQQ)
     L = weightLength(f,alphaZZ)
+    L = weightLength(f,I,alphaQQ)
+    L = weightLength(f,I,alphaZZ)
   Inputs
     f: RingElement
      a polynomial with rational coefficients
+    I: Ideal
+     a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
      a rational number in (0,1]. May also be given as an integer.
     alphaZZ: ZZ
@@ -1246,6 +1270,8 @@ doc ///
     (weightLevel, RingElement, RingElement, ZZ)
     (weightLevel, RingElement, RingElement, RingElement, QQ)
     (weightLevel, RingElement, RingElement, RingElement, ZZ)
+    (weightLevel, RingElement, Ideal, QQ)
+    (weightLevel, RingElement, Ideal, ZZ)
   Headline
     find the weight level of an element in a twisted localization $S_ff^{-\alpha}$
   Usage
@@ -1253,11 +1279,15 @@ doc ///
     L = weightLevel(f,g,alphaZZ)
     L = weightLevel(f,g,bfs,alphaQQ)
     L = weightLevel(f,g,bfs,alphaZZ)
+    L = weightLevel(f,I,alphaQQ)
+    L = weightLevel(f,I,alphaZZ)
   Inputs
     f: RingElement
      a polynomial with rational coefficients
     g: RingElement
      an element of the ring of f
+    I: Ideal
+     a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
      a positive rational number. May also be given as an integer.
     alphaZZ: ZZ
