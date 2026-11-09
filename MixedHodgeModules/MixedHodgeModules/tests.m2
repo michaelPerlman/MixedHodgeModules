@@ -902,33 +902,54 @@ TEST ///
   f = y^2 + x;
   g = 1_R;
 
-  -- nuAlpha: alpha > 0
-  assert(try (nuAlpha(f,g,0);  false) else true);
-  assert(try (nuAlpha(f,g,-1); false) else true);
+  -- Zero and negative rational parameters, including supplied b-functions.
+  bfs = globalBFunction f;
+  scan({0,0_QQ,-1,-1/2}, alpha -> (
+      scan({ByAnnFs,PowerBFunction,Malgrange}, strategy -> (
+          assert(nuAlpha(f,g,alpha,NuMethod => strategy) == 0);
+          assert(nuAlpha(f,g,bfs,alpha,NuMethod => strategy) == 0);
+          assert(pFunction(f,g,alpha,NuMethod => strategy) == 1);
+          ));
+      assert(weightCheck(f,g,alpha,0));
+      assert(weightLevel(f,g,alpha) == 0);
+      assert(weightLevel(f,g,bfs,alpha) == 0);
+      ));
 
-  -- pFunction: alpha > 0
-  assert(try (pFunction(f,g,0);  false) else true);
-  assert(try (pFunction(f,g,-1); false) else true);
-
-  -- weightCheck: alpha > 0, w >= 0
-  assert(try (weightCheck(f,g,0,0);   false) else true);
-  assert(try (weightCheck(f,g,-1,0);  false) else true);
+  -- The weight must still be nonnegative.
   assert(try (weightCheck(f,g,1,-1);  false) else true);
 
-  -- weightLevel: alpha > 0 (both 3-arg and 4-arg overloads)
-  assert(try (weightLevel(f,g,0);  false) else true);
-  assert(try (weightLevel(f,g,-1); false) else true);
-  bfs = globalBFunction f;
-  assert(try (weightLevel(f,g,bfs,0);  false) else true);
-  assert(try (weightLevel(f,g,bfs,-1); false) else true);
-
-  -- weightLength: alpha in (0,1]
-  assert(try (weightLength(f,0);   false) else true);
-  assert(try (weightLength(f,3/2); false) else true);
-  assert(try (weightLength(f,-1);  false) else true);
+  -- Weight length is invariant under integer shifts of alpha.
+  scan({{-1,1},{0,1},{2,1},{-1/2,0},{3/2,0}}, pair -> (
+      scan({ByAnnFs,PowerBFunction,Malgrange}, strategy ->
+          assert(weightLength(f,pair#0,NuMethod => strategy) == pair#1));
+      assert(weightLength(f,pair#0,LengthStrategy => ByWeightLevel) == pair#1);
+      ));
 
   -- alpha > 1 is accepted for nuAlpha, weightCheck, weightLevel
   assert(instance(nuAlpha(f,g,3/2),       ZZ));
   assert(instance(weightCheck(f,g,3/2,0), Boolean));
   assert(instance(weightLevel(f,g,3/2),   ZZ));
+///
+
+
+TEST ///
+  W = QQ[x,dx,WeylAlgebra => {x => dx}];
+  f = W_0;
+  I = ideal(W_0*W_1+5/2);
+
+  -- The b-function has root 3/2; alpha = -1/2 requires the higher-power branch.
+  scan({-3/2,-1/2}, alpha -> (
+      scan({ByAnnFs,PowerBFunction}, strategy -> (
+          assert(nuAlpha(f,I,alpha,NuMethod => strategy) == 1);
+          assert(weightLength(f,I,alpha,NuMethod => strategy) == 1);
+          ));
+      assert(weightLength(f,I,alpha,LengthStrategy => ByWeightLevel) == 1);
+      assert(weightLevel(f,I,alpha) == 1);
+      assert(not weightCheck(f,I,alpha,0));
+      assert(weightCheck(f,I,alpha,1));
+      ));
+  scan({ByAnnFs,PowerBFunction}, strategy -> (
+      pp := pFunction(f,I,-1/2,NuMethod => strategy);
+      assert(pp == (ring pp)_0-3/2);
+      ));
 ///

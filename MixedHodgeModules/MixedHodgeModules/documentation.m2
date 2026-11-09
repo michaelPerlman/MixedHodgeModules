@@ -45,9 +45,10 @@ doc ///
      As applications, the functionality above is used to calculate the Du Bois complexes $\underline{\Omega}^p_{V(f)}$ and
      the intersection Du Bois complexes $I\underline{\Omega}^p_{V(f)}$.
 
-     The routines based on Blanco's algorithm take $0<\alpha\leq1$. On the other hand, the routines @TO "hodgeCheck"@,
-     @TO "hodgeLevel"@, @TO "weightCheck"@, @TO "weightLevel"@, @TO "nuAlpha"@, and @TO "pFunction"@
-     accept every positive rational $\alpha$. We specify the parameter ranges below. These restrictions concern
+     The routines based on Blanco's algorithm take $0<\alpha\leq1$. The routines @TO "hodgeCheck"@ and
+     @TO "hodgeLevel"@ accept every positive rational $\alpha$. The routines @TO "weightCheck"@,
+     @TO "weightLevel"@, @TO "weightLength"@, @TO "nuAlpha"@, and @TO "pFunction"@ accept every rational $\alpha$.
+     We specify the parameter ranges below. These restrictions concern
      the implementation, rather than the definition of twisted localizations.
      
     Tree
@@ -988,9 +989,9 @@ doc ///
     I: Ideal
      a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
-     a positive rational number. May also be given as an integer.
+     a rational number. May also be given as an integer.
     alphaZZ: ZZ
-     a positive integer.
+     an integer.
     bgfs: RingElement
      the $b$-function of $g$ with respect to $f$, given as an element of $\mathbb{Q}[s]$.
   Outputs
@@ -1053,9 +1054,9 @@ doc ///
     I: Ideal
      a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
-     a positive rational number. May also be given as an integer.
+     a rational number. May also be given as an integer.
     alphaZZ: ZZ
-     a positive integer.
+     an integer.
   Outputs
     p: RingElement
      a univariate polynomial
@@ -1114,9 +1115,9 @@ doc ///
     I: Ideal
      a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
-     a positive rational number. May also be given as an integer.
+     a rational number. May also be given as an integer.
     alphaZZ: ZZ
-     a positive integer.
+     an integer.
     m: ZZ
      an integer, representing the level
   Outputs
@@ -1124,7 +1125,7 @@ doc ///
      true or false
   Description
     Text
-     This function checks if $g/f^{\alpha}$ is in $W_m(S_ff^{-\alpha})$ for some rational $\alpha>0$.
+     This function checks if $g/f^{\alpha}$ is in $W_m(S_ff^{-\alpha})$ for $\alpha\in\mathbb{Q}$.
      If $\beta\in (0,1]$ and $k\in \mathbb{Z}$  with $\alpha = \beta +k$ then
      it checks if $(g/f^k)\cdot f^{-\beta}$ is in $W_m(S_ff^{-\beta})$.
      
@@ -1191,9 +1192,9 @@ doc ///
     I: Ideal
      a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
-     a rational number in (0,1]. May also be given as an integer.
+     a rational number. May also be given as an integer.
     alphaZZ: ZZ
-     the integer 1_ZZ.
+     an integer.
   Outputs
     L: ZZ
   Description
@@ -1289,9 +1290,9 @@ doc ///
     I: Ideal
      a left ideal in a Weyl algebra $D$, with $D/I$ assumed simple; the distinguished element is $1+I$.
     alphaQQ: QQ
-     a positive rational number. May also be given as an integer.
+     a rational number. May also be given as an integer.
     alphaZZ: ZZ
-     a positive integer.
+     an integer.
     bfs: RingElement
      the Bernstein-Sato polynomial $b_f(s)$ of f, as an element of QQ[s], as returned by globalBFunction f.
   Outputs

@@ -92,7 +92,6 @@ weightCheck=method();
 
 weightCheck(RingElement,RingElement,ZZ,ZZ) :=
 weightCheck(RingElement,RingElement,QQ,ZZ) := (f,g,alpha,w)-> (
-  if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
   if w < 0 then error "expected weight w to be a non-negative integer";
   b := cachedGlobalBFunction f;
   bMM := bMinMax(b,alpha);
@@ -113,7 +112,6 @@ weightCheck(RingElement,RingElement,QQ,ZZ) := (f,g,alpha,w)-> (
 --ideal version
 weightCheck(RingElement, Ideal, ZZ,ZZ) :=
 weightCheck(RingElement, Ideal, QQ,ZZ) := (f,I,alpha,w) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     if w < 0 then error "expected weight w to be a non-negative integer";	
     b := cachedGlobalBPolynomial(I,f);
     bMM := bMinMax(b,alpha);
@@ -148,7 +146,6 @@ weightLevel= method();
 
 weightLevel(RingElement, RingElement, ZZ) :=
 weightLevel(RingElement, RingElement, QQ) := (f,g,alpha) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     bfs := cachedGlobalBFunction f;
     weightLevel(f,g,bfs,alpha)
     )
@@ -156,7 +153,6 @@ weightLevel(RingElement, RingElement, QQ) := (f,g,alpha) -> (
 
 weightLevel(RingElement, RingElement, RingElement, ZZ) :=
 weightLevel(RingElement, RingElement, RingElement, QQ) := (f,g,bfs,alpha) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     bMM := bMinMax(bfs,alpha);
     k1 := floor bMM_0;
     --Test from weight zero: polynomial numerators can lower the weight level.
@@ -185,7 +181,6 @@ weightLevel(RingElement, RingElement, RingElement, QQ) := (f,g,bfs,alpha) -> (
 --ideal version
 weightLevel(RingElement, Ideal, ZZ) :=
 weightLevel(RingElement, Ideal, QQ) := (f,I,alpha) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     b := cachedGlobalBPolynomial(I,f);
     bMM := bMinMax(b,alpha);
     k1 := floor bMM_0;
@@ -217,7 +212,7 @@ weightLevel(RingElement, Ideal, QQ) := (f,I,alpha) -> (
 
 weightLength = method(Options => {LengthStrategy => ByNuAlpha, NuMethod => ByAnnFs})
 --finds maximal weight w such that Gr^W_w(S_f*f^(-alpha)) is nonzero
---may assume alpha\in (0,1]
+--alpha may be any rational number; the result depends only on alpha modulo ZZ
 
 --uses weightLevel (if ByWeightLevel) or nuAlpha (if ByAnnFs)
 --default: ByAnnFs
@@ -225,7 +220,6 @@ weightLength = method(Options => {LengthStrategy => ByNuAlpha, NuMethod => ByAnn
 
 weightLength(RingElement, ZZ) :=
 weightLength(RingElement, QQ) := options -> (f,alpha) -> (
-    checkAlpha alpha;
     if options.LengthStrategy == ByWeightLevel then (
         weightLengthByLevel(f,alpha))
     else weightLengthByNu(f,alpha, NuMethod => options.NuMethod)
@@ -234,7 +228,6 @@ weightLength(RingElement, QQ) := options -> (f,alpha) -> (
 --ideal version
 weightLength(RingElement, Ideal, ZZ) :=
 weightLength(RingElement, Ideal, QQ) := options -> (f,I,alpha) -> (
-    checkAlpha alpha;
     if options.LengthStrategy == ByWeightLevel then (
         weightLengthByLevel(f,I,alpha))
     else weightLengthByNu(f,I,alpha, NuMethod => options.NuMethod)

@@ -45,7 +45,6 @@ nuAlpha = method(Options => {NuMethod => ByAnnFs})
 
 nuAlpha(RingElement,RingElement,ZZ) :=
 nuAlpha(RingElement,RingElement,QQ) := options -> (f,g,alpha) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     if not (ring g) === (ring f) then error "Expected g to belong to same ring as f"
     else if options.NuMethod == PowerBFunction then (
 	nuAlphaPowerBFunction(f,g,alpha))
@@ -57,7 +56,6 @@ nuAlpha(RingElement,RingElement,QQ) := options -> (f,g,alpha) -> (
 
 nuAlpha(RingElement,Ideal,ZZ) :=
 nuAlpha(RingElement,Ideal,QQ) := options -> (f,I,alpha) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     if options.NuMethod == PowerBFunction then (
 	nuAlphaPowerBFunction(f,I,alpha))
     else if options.NuMethod == Malgrange then (
@@ -69,7 +67,6 @@ nuAlpha(RingElement,Ideal,QQ) := options -> (f,I,alpha) -> (
 
 nuAlpha(RingElement,RingElement,RingElement,ZZ) :=
 nuAlpha(RingElement,RingElement,RingElement,QQ) := options -> (f,g,bgfs,alpha) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     if not (ring g) === (ring f) then error "Expected g to belong to same ring as f"
     else if options.NuMethod == PowerBFunction then (
 	nuAlphaPowerBFunction(f,g,bgfs,alpha))
@@ -452,7 +449,6 @@ pFunction = method(Options => {NuMethod => ByAnnFs});
 
 pFunction(RingElement,RingElement,ZZ) :=
 pFunction(RingElement,RingElement,QQ) := options -> (f,g,alpha) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     if (options.NuMethod == Malgrange) and (g != 1_(ring f)) then (
 	error "This strategy requires that g is 1 in the ring of f");
     W := cachedWeylAlgebra ring f;
@@ -468,7 +464,6 @@ pFunction(RingElement,RingElement,QQ) := options -> (f,g,alpha) -> (
 
 pFunction(RingElement,Ideal,ZZ) :=
 pFunction(RingElement,Ideal,QQ) := options -> (f,I,alpha) -> (
-    if sub(alpha,QQ) <= 0 then error "expected alpha to be a positive rational number";
     if (options.NuMethod == Malgrange) then (
 	error "This strategy requires as input an element instead of an ideal");
     W := ring I;
