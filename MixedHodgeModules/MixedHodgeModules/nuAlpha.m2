@@ -142,23 +142,14 @@ nuAlphaPowerBFunction(RingElement,Ideal,QQ) := (f,I,alpha) -> (
     W := ring I;
     newF := substitute(f,W);
     bg := cachedGlobalBPolynomial(I,newF);
-    Roots := bFunctionRoots(bg);
-    AlphaInts := reverse sort select(Roots, i-> denominator(sub(i+alpha,QQ))==1);
+    AlphaInts := reverse rootsInIntegerClass(bg,-alpha);
     k0 := 1;
     if #AlphaInts> 0 then (
         if AlphaInts_0 > -alpha then (
             k0 =floor(AlphaInts_0 + alpha + 1)));
     PowerB := bg;
     if k0 > 1 then PowerB = cachedGlobalBPolynomial(I,newF^k0);
-    facPowerB := factorBFunction PowerB;
-    goodFactor := ((ring(PowerB))_0)+(alpha/k0);
-    preGoodFactorIndex := select(toList(0..(#facPowerB-1)), i-> facPowerB#i#0 == goodFactor);
-    mult := 0;
-    if #preGoodFactorIndex > 0 then (
-	goodFactorIndex := (preGoodFactorIndex)_0;
-	mult = facPowerB#(goodFactorIndex)#1;
-	);
-    mult
+    rationalRootMultiplicity(PowerB,-alpha/k0)
     )
 
 
@@ -309,18 +300,14 @@ nuAlphaAnnFs(RingElement,Ideal,QQ) := (f,I,alpha) -> (
     W := ring I;
     newF := sub(f,W);
     bf = cachedGlobalBPolynomial(I,newF);
-    Roots := bFunctionRoots bf;
-    AlphaInts := reverse sort select(Roots, i-> denominator(sub(i + alpha,QQ))==1);
+    AlphaInts := reverse rootsInIntegerClass(bf,-alpha);
     k0 := 1;
     if #AlphaInts> 0 then (
         if AlphaInts_0 > -alpha then (
             k0=floor (AlphaInts_0+alpha+1)));
     mult := 0;
     if k0 ==1 then (
-    	B = factorBFunction bf;
-    	goodFactor = ((ring(bf))_0) + (alpha);
-    	goodFactorIndexList := select(toList(0..(#B-1)), i-> B#i#0 == goodFactor);
-    	if #goodFactorIndexList >0 then mult= B#((goodFactorIndexList)_0)#1;
+        mult = rationalRootMultiplicity(bf,-alpha);
 	)
     else (
     	Annfs = cachedAnnIFs(I,newF);
@@ -330,18 +317,9 @@ nuAlphaAnnFs(RingElement,Ideal,QQ) := (f,I,alpha) -> (
     	twists := toList(0..k0-1);
     	listOfTwists := apply(twists, i-> sub(bf,{(ring bf)_0 => (ring bf)_0+i}));
     	B = product listOfTwists;
-    	factorB := factorBFunction B;
-    	numFacsB := #factorB;
-    	factorIndex := toList(0..numFacsB-1);
-    	listOfReducedFacs := apply(factorIndex, i-> factorB#i#0);
-    	counter := 0;
-    	bool := false;
-    	while counter < numFacsB and bool == false do (
-	    bool = (listOfReducedFacs_(counter) == ( (ring B)_0 + alpha));
-	    counter = counter + 1);
-  	if bool == true then (
-       	    goodFactor = factorB#(counter-1)#0;
-       	    mult = factorB#(counter-1)#1;
+        goodFactor = (ring B)_0 + alpha;
+        mult = rationalRootMultiplicity(B,-alpha);
+        if mult > 0 then (
        	    memb :=true;
        	    while (memb == true) and (mult > 0) do (
 	   	mult = mult - 1;

@@ -56,6 +56,36 @@ adjointIdeal(RingElement) := f -> (
 
 
 
+--Distinct roots in alpha + ZZ, without factoring the polynomial.
+rootsInIntegerClass = method();
+rootsInIntegerClass(RingElement, ZZ) :=
+rootsInIntegerClass(RingElement, QQ) := (b,alpha) -> (
+    R := ring b;
+    if numgens R != 1 or coefficientRing R =!= QQ then
+        error "expected a univariate polynomial over QQ";
+    if b == 0 then error "expected a nonzero polynomial";
+    d := first degree b;
+    if d == 0 then return {};
+    terms := drop(listForm b,1);
+    --Cauchy's bound: 1 + max_{i<d} |a_i/a_d|.
+    radius := 1 + max({0} | apply(terms, t -> abs(t#1 / leadCoefficient b)));
+    alpha = sub(alpha,QQ);
+    select(for j from ceiling(-radius-alpha) to floor(radius-alpha) list alpha+j,
+        r -> sub(b,{R_0 => r}) == 0)
+    )
+
+--Multiplicity of one specified root; all other factors remain intact.
+rationalRootMultiplicity = (b,r) -> (
+    if b == 0 then error "expected a nonzero polynomial";
+    factor := (ring b)_0-r;
+    mult := 0;
+    while b % factor == 0 do (
+        b = b // factor;
+        mult = mult+1;
+        );
+    mult
+    )
+
 bMinMax= method();
 --calculates k1 and k2 from Lorincz--Yang paper
 
@@ -64,7 +94,11 @@ bMinMax= method();
 
 bMinMax(RingElement, ZZ) :=
 bMinMax(RingElement, QQ) := (bfs,alpha) -> (-----bfs is the b-function of f
-    Roots := bFunctionRoots(bfs);
+    bMinMax(bFunctionRoots bfs,alpha)
+    )
+
+bMinMax(List, ZZ) :=
+bMinMax(List, QQ) := (Roots,alpha) -> (
     alphaInts := sort select(Roots, i-> denominator(sub(i+alpha,QQ)) == 1);
     sizeAI := #alphaInts;
     k1 := 0;
@@ -114,7 +148,7 @@ weightCheck(RingElement, Ideal, ZZ,ZZ) :=
 weightCheck(RingElement, Ideal, QQ,ZZ) := (f,I,alpha,w) -> (
     if w < 0 then error "expected weight w to be a non-negative integer";	
     b := cachedGlobalBPolynomial(I,f);
-    bMM := bMinMax(b,alpha);
+    bMM := bMinMax(rootsInIntegerClass(b,-alpha),alpha);
     k1 := floor bMM_0;
     k2 := floor bMM_1;
     If := cachedAnnIFs(I,f);-----hard part
@@ -182,12 +216,12 @@ weightLevel(RingElement, RingElement, RingElement, QQ) := (f,g,bfs,alpha) -> (
 weightLevel(RingElement, Ideal, ZZ) :=
 weightLevel(RingElement, Ideal, QQ) := (f,I,alpha) -> (
     b := cachedGlobalBPolynomial(I,f);
-    bMM := bMinMax(b,alpha);
+    Roots := rootsInIntegerClass(b,-alpha);
+    bMM := bMinMax(Roots,alpha);
     k1 := floor bMM_0;
     --Test from weight zero: polynomial numerators can lower the weight level.
     w := -1;
-    Roots := bFunctionRoots b;
-    AlphaInts := reverse sort select(Roots, i-> denominator(sub(i + alpha,QQ)) == 1);
+    AlphaInts := reverse Roots;
     if (#AlphaInts == 0) or (AlphaInts_0 < -alpha) then w = 0 else (
     	k2 := floor bMM_1;
     	If := cachedAnnIFs(I,f);-----hard part
@@ -259,8 +293,7 @@ weightLengthByLevel(RingElement, Ideal, ZZ) :=
 weightLengthByLevel(RingElement, Ideal, QQ) := (f,I,alpha) -> (
     b := cachedGlobalBPolynomial(I,f);
     w := 0;
-    Roots := bFunctionRoots(b);
-    alphaInts := sort select(Roots, i-> denominator(sub(i+alpha,QQ))==1);
+    alphaInts := rootsInIntegerClass(b,-alpha);
     if #alphaInts >0 then (
 	 k0 := alphaInts_0;
 	 w = weightLevel(f,I,-k0));
@@ -298,8 +331,7 @@ weightLengthByNu(RingElement, Ideal, ZZ) :=
 weightLengthByNu(RingElement, Ideal, QQ) := options -> (f,I,alpha) -> (
      b := cachedGlobalBPolynomial(I,f);
      w := 0;
-     Roots := bFunctionRoots(b);
-     alphaInts :=sort select(Roots, i-> denominator(sub(i+alpha,QQ))==1);
+     alphaInts := rootsInIntegerClass(b,-alpha);
      if #alphaInts > 0 then (
 	 k0 := alphaInts_0;
 	 w = nuAlpha(f,I, -k0, NuMethod => options.NuMethod);

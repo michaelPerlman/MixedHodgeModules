@@ -953,3 +953,97 @@ TEST ///
       assert(pp == (ring pp)_0-3/2);
       ));
 ///
+
+
+TEST ///
+  debug MixedHodgeModules;
+  B = QQ[s];
+  b = (s+3/2)^2*(s-1/2)^3*(s^2-2)*(s^2+1);
+  assert(rootsInIntegerClass(b,1/2) == {-3/2,1/2});
+  assert(rootsInIntegerClass(7*b,-3/2) == {-3/2,1/2});
+  assert(rootsInIntegerClass(b,0) == {});
+  assert(rootsInIntegerClass((s-1/3)*(s+2/3)*(s^2+1),1/3) == {-2/3,1/3});
+  assert(rootsInIntegerClass((s-1/3)*(s+2/3)*(s^2+1),-1/3) == {});
+  assert(rationalRootMultiplicity(b,-3/2) == 2);
+  assert(rationalRootMultiplicity(b,1/2) == 3);
+  assert(rationalRootMultiplicity(b,0) == 0);
+
+  -- Search beyond gaps and detect repeated roots.
+  assert(rootsInIntegerClass(s*(s-3),0) == {0,3});
+  assert(rootsInIntegerClass((s+1)^5,0) == {-1});
+  assert(rationalRootMultiplicity((s+1)^50,-1) == 50);
+  assert(rootsInIntegerClass(7_B,1/2) == {});
+  assert(rationalRootMultiplicity(7_B,0) == 0);
+  assert(try (rootsInIntegerClass(0_B,0); false) else true);
+  assert(try (rationalRootMultiplicity(0_B,0); false) else true);
+///
+
+
+TEST ///
+  W = QQ[x,dx,WeylAlgebra => {x => dx}];
+  f = W_0*(W_0^2-2);
+  I = ideal(f*W_1-W_0-1);
+  -- Simple rank-one connection with residues -1/2 and (1 +/- sqrt(2))/4.
+  -- Its b-function is (2s+1)*(16s^2+40s+23); alpha = 3/2 uses a higher power.
+  scan({1/2,3/2}, alpha -> (
+      scan({ByAnnFs,PowerBFunction}, strategy -> (
+          assert(nuAlpha(f,I,alpha,NuMethod => strategy) == 1);
+          assert(weightLength(f,I,alpha,NuMethod => strategy) == 1);
+          ));
+      assert(weightLength(f,I,alpha,LengthStrategy => ByWeightLevel) == 1);
+      assert(weightLevel(f,I,alpha) == 1);
+      assert(not weightCheck(f,I,alpha,0));
+      assert(weightCheck(f,I,alpha,1));
+      ));
+
+  f = W_0^2+1;
+  I = ideal(f*W_1-1);
+  -- Simple rank-one connection with nonreal residues; b(s) = 4s^2+8s+5.
+  scan({0,1}, alpha -> (
+      scan({ByAnnFs,PowerBFunction}, strategy -> (
+          assert(nuAlpha(f,I,alpha,NuMethod => strategy) == 0);
+          assert(weightLength(f,I,alpha,NuMethod => strategy) == 0);
+          ));
+      assert(weightLength(f,I,alpha,LengthStrategy => ByWeightLevel) == 0);
+      assert(weightLevel(f,I,alpha) == 0);
+      assert(weightCheck(f,I,alpha,0));
+      ));
+///
+
+
+TEST ///
+  R = QQ[x,y];
+  W = makeWeylAlgebra R;
+  I = ideal(W_2,W_3); -- D/(dx,dy) is the polynomial ring, with generator 1.
+  scan({{R_0,{-1,0,1/2,1,2}},
+        {R_0*R_1,{-1,-1/2,0,1/2,1,2}},
+        {R_0^2+R_1^3,{-1/6,5/6,7/6}}}, example -> (
+      f := example#0;
+      fW := sub(f,W);
+      bfs := globalBFunction f;
+      scan(example#1, alpha -> (
+          level := weightLevel(f,1_R,alpha);
+          assert(weightLevel(fW,I,alpha) == level);
+          assert(weightLevel(f,I,alpha) == level); -- polynomial-ring input also works
+          assert(weightLevel(f,1_R,bfs,alpha) == level);
+          scan(0..2, w ->
+              assert(weightCheck(fW,I,alpha,w) == weightCheck(f,1_R,alpha,w)));
+          assert(weightLength(fW,I,alpha,LengthStrategy => ByWeightLevel) ==
+                 weightLength(f,alpha,LengthStrategy => ByWeightLevel));
+          scan({ByAnnFs,PowerBFunction}, strategy -> (
+              nu := nuAlpha(fW,I,alpha,NuMethod => strategy);
+              assert(nu == nuAlpha(f,1_R,alpha,NuMethod => strategy));
+              assert(nu == nuAlpha(f,1_R,bfs,alpha,NuMethod => strategy));
+              assert(weightLength(fW,I,alpha,NuMethod => strategy) ==
+                     weightLength(f,alpha,NuMethod => strategy));
+              p := pFunction(f,1_R,alpha,NuMethod => strategy);
+              pI := pFunction(fW,I,alpha,NuMethod => strategy);
+              if p == 1 then assert(pI == 1) else (
+                  assert(pI != 1);
+                  -- The two b-function variables need not be the same symbol.
+                  assert(sub(p,{(ring p)_0 => (ring pI)_0}) == pI);
+                  );
+              ));
+          ));
+      ));
+///
