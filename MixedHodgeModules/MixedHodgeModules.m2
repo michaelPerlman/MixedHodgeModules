@@ -6,14 +6,11 @@
 --(2) launch the package from this file, using code after "end"
 --(3) User's version of M2 must include the Complexes package
 
---To do:
---(1) Add examples and tests for ideal versions of weightCheck, weightLevel etc
---(2) Add caching to ideal versions
 
 newPackage(
     "MixedHodgeModules",
     Version => "1.0",
-    Date => "November 9, 2026",
+    Date => "December 10, 2026",
     Headline => "Calculations involving Hodge and weight filtrations on localizations",
     Authors => {{ Name => "András C. Lőrincz",  Email => "lorincz@ou.edu",  HomePage => "https://math.ou.edu/~alorincz/"},
 	        { Name => "Michael Perlman",    Email => "mperlman@ua.edu", HomePage => "https://sites.google.com/view/michaelperlman/home"}},
@@ -197,3 +194,11 @@ uninstallPackage "MixedHodgeModules"
 
 
 
+S=QQ[x,y,z,w];
+D=makeWeylAlgebra(S);
+I=ideal(dx*dw-dy*dz-1, z*dx+w*dy, x*dz+y*dw, x*dx+y*dy-z*dz-w*dw);
+f=x*w-y*z;
+
+weightLength(f,I,0)
+weightLevel(f,I,0)
+nuAlpha(f,I,0)

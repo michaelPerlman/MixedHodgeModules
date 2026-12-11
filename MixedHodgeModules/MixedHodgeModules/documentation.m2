@@ -1011,7 +1011,7 @@ doc ///
       Strategy can be selected using @TO "NuMethod"@.
     Text
      The form nuAlpha(f,I,alpha) also accepts a left ideal $I$ in a Weyl algebra $D$.
-     Assume that $M=D/I$ is simple regular holonomic and $M_f\neq0$, and put $\overline{1}=1+I$.
+     Assume that $M=D/I$ is simple holonomic and $M_f\neq0$, and put $\overline{1}=1+I$.
      Here $f$ is a polynomial in the coordinate variables of $D$.
      The method computes $\nu_{\overline{1},\alpha}$, the stable multiplicity of $-\alpha$ in the
      monic polynomials $b_k(s)$ of least degree satisfying
@@ -1028,7 +1028,7 @@ doc ///
      nuAlpha(f,I,2)
      nuAlpha(f,1_S,2)
     Text
-     For a different simple regular holonomic module, take $I=D(x\partial_x+3/2)$.
+     For a different simple holonomic module, take $I=D(x\partial_x+3/2)$.
      Its cyclic generator has $b$-function $s-1/2$ with respect to $f=x$.
     Example
      D = QQ[x,dx,WeylAlgebra => {x => dx}];
@@ -1098,7 +1098,7 @@ doc ///
       Strategy can be selected using @TO "NuMethod"@.
     Text
      The form pFunction(f,I,alpha) also accepts a left ideal $I$ in a Weyl algebra $D$.
-     Assume that $M=D/I$ is simple regular holonomic, $M_f\neq0$, and the local monodromy
+     Assume that $M=D/I$ is simple holonomic, $M_f\neq0$, and the local monodromy
      along $f=0$ is quasi-unipotent. Here $f$ is a polynomial in the coordinate variables of $D$.
      Put $\overline{1}=1+I$ and let $\iota$ be the graph embedding of $f$.
      The output is the monic polynomial $p(s)$ of least degree such that
@@ -1115,7 +1115,7 @@ doc ///
      pFunction(f,I,2)
      pFunction(f,1_S,2)
     Text
-     The simple regular holonomic module defined by $I=D(x\partial_x+3/2)$ has local
+     The simple holonomic module defined by $I=D(x\partial_x+3/2)$ has local
      monodromy $-1$ around $x=0$, hence satisfies the quasi-unipotence hypothesis.
     Example
      D = QQ[x,dx,WeylAlgebra => {x => dx}];
@@ -1214,7 +1214,7 @@ doc ///
      so $g/f^3$ belongs to $W_2(S_f)$ but not $W_1(S_f)$.
     Text
      The form weightCheck(f,I,alpha,m) also accepts a left ideal $I$ in a Weyl algebra $D$.
-     Assume that $M=D/I$ is simple regular holonomic and $M_f\neq0$, and put $\overline{1}=1+I$.
+     Assume that $M=D/I$ is simple holonomic and $M_f\neq0$, and put $\overline{1}=1+I$.
      Here $f$ is a polynomial in the coordinate variables of $D$.
      If $M$ is assigned pure weight $q$, this method tests whether
      $\overline{1}f^{-\alpha}\in W_{q+m}(M_ff^{-\alpha})$.
@@ -1231,7 +1231,7 @@ doc ///
      weightCheck(f,I,1,2)
      weightCheck(f,1_S,1,2)
     Text
-     For the simple regular holonomic module defined by $I=D(x\partial_x+3/2)$,
+     For the simple holonomic module defined by $I=D(x\partial_x+3/2)$,
      the element $\overline{1}x^{1/2}$ has relative weight level $1$.
     Example
      D = QQ[x,dx,WeylAlgebra => {x => dx}];
@@ -1304,7 +1304,7 @@ doc ///
      weightLength(f,alpha)       
     Text
      The form weightLength(f,I,alpha) also accepts a left ideal $I$ in a Weyl algebra $D$.
-     Assume that $M=D/I$ is simple regular holonomic and $M_f\neq0$.
+     Assume that $M=D/I$ is simple holonomic and $M_f\neq0$.
      Here $f$ is a polynomial in the coordinate variables of $D$.
      If $M$ is assigned pure weight $q$, the output is the largest integer $\ell$ for which
      $\operatorname{Gr}^W_{q+\ell}(M_ff^{-\alpha})\neq0$.
@@ -1321,7 +1321,7 @@ doc ///
      weightLength(f,I,1)
      weightLength(f,1)
     Text
-     For the simple regular holonomic module defined by $I=D(x\partial_x+3/2)$,
+     For the simple holonomic module defined by $I=D(x\partial_x+3/2)$,
      the length depends on the twisting parameter.
     Example
      D = QQ[x,dx,WeylAlgebra => {x => dx}];
@@ -1436,7 +1436,7 @@ doc ///
      so $g/f^3$ belongs to $W_2(S_f)$ but not $W_1(S_f)$.
     Text
      The form weightLevel(f,I,alpha) also accepts a left ideal $I$ in a Weyl algebra $D$.
-     Assume that $M=D/I$ is simple regular holonomic and $M_f\neq0$, and put $\overline{1}=1+I$.
+     Assume that $M=D/I$ is simple holonomic and $M_f\neq0$, and put $\overline{1}=1+I$.
      Here $f$ is a polynomial in the coordinate variables of $D$.
      If $M$ is assigned pure weight $q$, the output is the least integer $\ell\geq0$ such that
      $\overline{1}f^{-\alpha}\in W_{q+\ell}(M_ff^{-\alpha})$.
@@ -1452,7 +1452,7 @@ doc ///
      weightLevel(f,I,1)
      weightLevel(f,1_S,1)
     Text
-     For the simple regular holonomic module defined by $I=D(x\partial_x+3/2)$,
+     For the simple holonomic module defined by $I=D(x\partial_x+3/2)$,
      the two elements below have relative weight levels $0$ and $1$, respectively.
     Example
      D = QQ[x,dx,WeylAlgebra => {x => dx}];
